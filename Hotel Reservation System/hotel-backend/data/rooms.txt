@@ -1,0 +1,16 @@
+ROOM_ID|TYPE|PRICE_PER_NIGHT|AVAILABLE|ROOM_NUMBER|FLOOR|DESCRIPTION|AMENITIES|BED_TYPE|MAX_GUESTS
+R001|Standard|2500|true|101|1|Cozy and comfortable standard room with all essential amenities for a pleasant stay.|WiFi,TV,AC,Attached Bathroom,Room Service,Mini Fridge|Single|2
+R002|Standard|2500|true|102|1|Bright and airy standard room overlooking the garden with modern furnishings.|WiFi,TV,AC,Attached Bathroom,Room Service,Mini Fridge|Double|2
+R003|Standard|2800|true|103|1|Spacious standard room with city view and premium bedding for extra comfort.|WiFi,TV,AC,Attached Bathroom,Room Service,Mini Fridge,Work Desk|Queen|2
+R004|Standard|2500|true|104|1|Classic standard room with elegant decor and all modern conveniences.|WiFi,TV,AC,Attached Bathroom,Room Service|Double|2
+R005|Standard|2600|true|105|1|Standard room with balcony access and scenic surroundings.|WiFi,TV,AC,Attached Bathroom,Room Service,Balcony|Queen|2
+R006|Deluxe|4500|true|201|2|Luxurious deluxe room with premium furnishings and spectacular city view.|WiFi,Smart TV,AC,Attached Bathroom,Room Service,Mini Bar,Work Desk,Bathtub|King|2
+R007|Deluxe|4800|true|202|2|Elegant deluxe room with separate living area and premium amenities.|WiFi,Smart TV,AC,Attached Bathroom,Room Service,Mini Bar,Work Desk,Jacuzzi|King|3
+R008|Deluxe|4500|true|203|2|Modern deluxe room with floor-to-ceiling windows and stunning views.|WiFi,Smart TV,AC,Attached Bathroom,Room Service,Mini Bar,Lounge Chair|King|2
+R009|Deluxe|5000|true|204|2|Premium deluxe room with private balcony overlooking the pool.|WiFi,Smart TV,AC,Attached Bathroom,Room Service,Mini Bar,Private Balcony,Coffee Maker|King|3
+R010|Deluxe|4500|true|205|2|Sophisticated deluxe room featuring contemporary design and comfort.|WiFi,Smart TV,AC,Attached Bathroom,Room Service,Mini Bar,Work Desk|Queen|2
+R011|Suite|9000|true|301|3|Opulent suite with panoramic views, separate living room and dining area.|WiFi,Smart TV,AC,Jacuzzi,Room Service,Full Mini Bar,Work Desk,Living Room,Dining Area,Butler Service|King|4
+R012|Suite|10000|true|302|3|Presidential suite with two bedrooms, private terrace and exclusive butler service.|WiFi,Smart TV,AC,Jacuzzi,Room Service,Full Mini Bar,Work Desk,Two Bedrooms,Private Terrace,Butler Service,Kitchen|King|6
+R013|Suite|8500|true|303|3|Junior suite with cozy living space and premium amenities.|WiFi,Smart TV,AC,Jacuzzi,Room Service,Full Mini Bar,Work Desk,Living Area|King|3
+R014|Suite|9500|true|304|3|Executive suite designed for business travelers with dedicated workspace and high-speed internet.|WiFi,Smart TV,AC,Jacuzzi,Room Service,Full Mini Bar,Executive Desk,Meeting Area,Butler Service|King|4
+R015|Suite|11000|true|305|3|Royal suite — the pinnacle of luxury with private pool access and personal chef.|WiFi,Smart TV,AC,Private Pool,Room Service,Full Mini Bar,Executive Desk,Private Pool,Personal Chef,Butler Service|King|6

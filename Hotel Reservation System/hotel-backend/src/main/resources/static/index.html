@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LuxeStay | Hotel Reservation System</title>
+    <meta name="description" content="LuxeStay Hotel Reservation System — Book Standard, Deluxe, and Suite rooms online. Manage your reservations with ease." />
+    <meta name="keywords" content="hotel booking, hotel reservation, standard room, deluxe room, suite, online booking" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+    <!-- ════════════════════════════════════════════
+         HEADER / NAV
+    ════════════════════════════════════════════ -->
+    <header class="header" id="header">
+        <nav class="nav container">
+            <div class="nav__logo" id="nav-logo" role="button" tabindex="0">
+                <span class="logo-icon">🏨</span>
+                <span class="logo-text">LuxeStay</span>
+            </div>
+
+            <ul class="nav__links" id="nav-links">
+                <li><a href="#" class="nav__link active" data-view="home" id="nav-home">Home</a></li>
+                <li><a href="#" class="nav__link" data-view="rooms" id="nav-rooms">Rooms</a></li>
+                <li><a href="#" class="nav__link" data-view="dashboard" id="nav-dashboard">My Bookings</a></li>
+            </ul>
+
+            <button class="btn btn--primary btn--sm" id="nav-book-btn" data-view="rooms">
+                Book Now
+            </button>
+        </nav>
+    </header>
+
+    <!-- ════════════════════════════════════════════
+         MAIN CONTENT — SPA Views
+    ════════════════════════════════════════════ -->
+    <main id="app-root">
+
+        <!-- ── VIEW: HOME ─────────────────────────── -->
+        <section id="view-home" class="view active">
+
+            <!-- Hero Section -->
+            <div class="hero">
+                <div class="hero__bg">
+                    <div class="hero__orb hero__orb--1"></div>
+                    <div class="hero__orb hero__orb--2"></div>
+                    <div class="hero__orb hero__orb--3"></div>
+                </div>
+                <div class="hero__content container">
+                    <div class="hero__badge">⭐ Award-Winning Luxury Hotel</div>
+                    <h1 class="hero__title">
+                        Your Perfect Stay<br/>
+                        <span class="gradient-text">Awaits You</span>
+                    </h1>
+                    <p class="hero__subtitle">
+                        Experience unmatched luxury with our handpicked Standard, Deluxe, and Suite rooms.
+                        Book instantly, manage effortlessly.
+                    </p>
+
+                    <!-- Quick Search Form -->
+                    <div class="search-card" id="home-search-card">
+                        <div class="search-card__grid">
+                            <div class="search-field">
+                                <label for="hs-checkin">Check-In</label>
+                                <input type="date" id="hs-checkin" class="input" />
+                            </div>
+                            <div class="search-field">
+                                <label for="hs-checkout">Check-Out</label>
+                                <input type="date" id="hs-checkout" class="input" />
+                            </div>
+                            <div class="search-field">
+                                <label for="hs-type">Room Type</label>
+                                <select id="hs-type" class="input">
+                                    <option value="">Any Type</option>
+                                    <option value="Standard">Standard</option>
+                                    <option value="Deluxe">Deluxe</option>
+                                    <option value="Suite">Suite</option>
+                                </select>
+                            </div>
+                            <div class="search-field">
+                                <label for="hs-guests">Guests</label>
+                                <select id="hs-guests" class="input">
+                                    <option value="">Any</option>
+                                    <option value="1">1 Guest</option>
+                                    <option value="2">2 Guests</option>
+                                    <option value="3">3 Guests</option>
+                                    <option value="4">4+ Guests</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn--primary btn--full" id="home-search-btn">
+                            🔍 Search Available Rooms
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="stats-bar container" id="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-value" id="stat-total-rooms">15</span>
+                    <span class="stat-label">Total Rooms</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="stat-available">—</span>
+                    <span class="stat-label">Available Now</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="stat-bookings">—</span>
+                    <span class="stat-label">Happy Guests</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">4.9 ⭐</span>
+                    <span class="stat-label">Guest Rating</span>
+                </div>
+            </div>
+
+            <!-- Room Types Showcase -->
+            <section class="section container">
+                <div class="section__header">
+                    <h2 class="section__title">Our <span class="gradient-text">Room Categories</span></h2>
+                    <p class="section__subtitle">From cozy standard rooms to opulent suites — find your perfect match</p>
+                </div>
+                <div class="category-grid">
+                    <div class="category-card category-card--standard" id="cat-standard">
+                        <div class="category-card__icon">🛏️</div>
+                        <h3 class="category-card__title">Standard</h3>
+                        <p class="category-card__desc">Comfortable and affordable rooms with all essential modern amenities.</p>
+                        <div class="category-card__price">From ₹2,500<span>/night</span></div>
+                        <button class="btn btn--outline btn--sm" data-view="rooms" data-type="Standard">View Rooms →</button>
+                    </div>
+                    <div class="category-card category-card--deluxe" id="cat-deluxe">
+                        <div class="category-card__icon">✨</div>
+                        <h3 class="category-card__title">Deluxe</h3>
+                        <p class="category-card__desc">Premium rooms with upscale furnishings, mini bar, and stunning city views.</p>
+                        <div class="category-card__price">From ₹4,500<span>/night</span></div>
+                        <button class="btn btn--outline btn--sm" data-view="rooms" data-type="Deluxe">View Rooms →</button>
+                    </div>
+                    <div class="category-card category-card--suite" id="cat-suite">
+                        <div class="category-card__icon">👑</div>
+                        <h3 class="category-card__title">Suite</h3>
+                        <p class="category-card__desc">The pinnacle of luxury — separate living area, jacuzzi, and butler service.</p>
+                        <div class="category-card__price">From ₹8,500<span>/night</span></div>
+                        <button class="btn btn--outline btn--sm" data-view="rooms" data-type="Suite">View Rooms →</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section class="features-section">
+                <div class="container">
+                    <div class="section__header">
+                        <h2 class="section__title">Why Choose <span class="gradient-text">LuxeStay?</span></h2>
+                    </div>
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-card__icon">⚡</div>
+                            <h4>Instant Booking</h4>
+                            <p>Confirm your reservation in seconds with our streamlined booking process.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-card__icon">🔒</div>
+                            <h4>Secure Payment</h4>
+                            <p>Pay via Credit/Debit Card, UPI, or Cash — all fully secured.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-card__icon">📋</div>
+                            <h4>Easy Management</h4>
+                            <p>View, track, and cancel your bookings anytime from My Bookings.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-card__icon">🛎️</div>
+                            <h4>24/7 Service</h4>
+                            <p>Round-the-clock room service and concierge support for all guests.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </section>
+
+        <!-- ── VIEW: ROOMS ─────────────────────────── -->
+        <section id="view-rooms" class="view">
+            <div class="page-header container">
+                <h1 class="page-header__title">Browse <span class="gradient-text">Rooms</span></h1>
+                <p class="page-header__sub">Search and filter to find your perfect room</p>
+            </div>
+
+            <!-- Filters Panel -->
+            <div class="filters-panel container" id="filters-panel">
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label for="f-checkin">Check-In Date</label>
+                        <input type="date" id="f-checkin" class="input" />
+                    </div>
+                    <div class="filter-group">
+                        <label for="f-checkout">Check-Out Date</label>
+                        <input type="date" id="f-checkout" class="input" />
+                    </div>
+                    <div class="filter-group">
+                        <label for="f-type">Room Type</label>
+                        <select id="f-type" class="input">
+                            <option value="">All Types</option>
+                            <option value="Standard">Standard</option>
+                            <option value="Deluxe">Deluxe</option>
+                            <option value="Suite">Suite</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="f-guests">Guests</label>
+                        <select id="f-guests" class="input">
+                            <option value="">Any</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4+</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="f-minprice">Min Price (₹)</label>
+                        <input type="number" id="f-minprice" class="input" placeholder="0" min="0" />
+                    </div>
+                    <div class="filter-group">
+                        <label for="f-maxprice">Max Price (₹)</label>
+                        <input type="number" id="f-maxprice" class="input" placeholder="15000" max="20000" />
+                    </div>
+                </div>
+                <div class="filters-actions">
+                    <button class="btn btn--primary" id="apply-filters-btn">🔍 Search</button>
+                    <button class="btn btn--ghost" id="clear-filters-btn">✕ Clear</button>
+                </div>
+            </div>
+
+            <!-- Sort + Result Count -->
+            <div class="results-bar container" id="results-bar">
+                <span id="rooms-count-label" class="results-count">Loading rooms...</span>
+                <div class="sort-group">
+                    <label for="sort-rooms">Sort:</label>
+                    <select id="sort-rooms" class="input input--sm">
+                        <option value="default">Default</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                        <option value="type">By Type</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Rooms Grid -->
+            <div class="rooms-grid container" id="rooms-grid">
+                <!-- Populated by rooms.js -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state container hidden" id="rooms-empty">
+                <div class="empty-state__icon">🔍</div>
+                <h3>No rooms found</h3>
+                <p>Try adjusting your filters or dates.</p>
+                <button class="btn btn--primary" id="rooms-reset-btn">Clear Filters</button>
+            </div>
+        </section>
+
+        <!-- ── VIEW: BOOKING ───────────────────────── -->
+        <section id="view-booking" class="view">
+            <div class="page-header container">
+                <h1 class="page-header__title">Reserve Your <span class="gradient-text">Room</span></h1>
+                <p class="page-header__sub">Complete your booking in 3 simple steps</p>
+            </div>
+
+            <!-- Stepper -->
+            <div class="stepper container" id="booking-stepper">
+                <div class="step active" id="step-1-indicator">
+                    <div class="step__circle">1</div>
+                    <div class="step__label">Guest Info</div>
+                </div>
+                <div class="step__connector"></div>
+                <div class="step" id="step-2-indicator">
+                    <div class="step__circle">2</div>
+                    <div class="step__label">Stay Details</div>
+                </div>
+                <div class="step__connector"></div>
+                <div class="step" id="step-3-indicator">
+                    <div class="step__circle">3</div>
+                    <div class="step__label">Payment</div>
+                </div>
+            </div>
+
+            <div class="booking-layout container">
+                <!-- Booking Form -->
+                <div class="booking-form-wrapper">
+                    <!-- Step 1: Guest Info -->
+                    <div class="booking-step active" id="booking-step-1">
+                        <h3 class="step-title">👤 Guest Information</h3>
+                        <div class="form-grid">
+                            <div class="form-group form-group--full">
+                                <label for="b-name">Full Name *</label>
+                                <input type="text" id="b-name" class="input" placeholder="John Doe" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="b-email">Email Address *</label>
+                                <input type="email" id="b-email" class="input" placeholder="john@example.com" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="b-phone">Phone Number *</label>
+                                <input type="tel" id="b-phone" class="input" placeholder="9876543210" required />
+                            </div>
+                        </div>
+                        <button class="btn btn--primary btn--full" id="step1-next-btn">Next: Stay Details →</button>
+                    </div>
+
+                    <!-- Step 2: Stay Details -->
+                    <div class="booking-step" id="booking-step-2">
+                        <h3 class="step-title">📅 Stay Details</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="b-checkin">Check-In Date *</label>
+                                <input type="date" id="b-checkin" class="input" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="b-checkout">Check-Out Date *</label>
+                                <input type="date" id="b-checkout" class="input" required />
+                            </div>
+                        </div>
+                        <div class="stay-summary" id="stay-summary"></div>
+                        <div class="step-actions">
+                            <button class="btn btn--ghost" id="step2-back-btn">← Back</button>
+                            <button class="btn btn--primary" id="step2-next-btn">Next: Payment →</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Payment -->
+                    <div class="booking-step" id="booking-step-3">
+                        <h3 class="step-title">💳 Payment</h3>
+                        <div class="payment-methods" id="payment-methods">
+                            <div class="payment-method active" data-method="CREDIT_CARD" id="pm-credit" tabindex="0">
+                                <div class="pm__icon">💳</div>
+                                <div class="pm__name">Credit Card</div>
+                            </div>
+                            <div class="payment-method" data-method="DEBIT_CARD" id="pm-debit" tabindex="0">
+                                <div class="pm__icon">🏦</div>
+                                <div class="pm__name">Debit Card</div>
+                            </div>
+                            <div class="payment-method" data-method="UPI" id="pm-upi" tabindex="0">
+                                <div class="pm__icon">📱</div>
+                                <div class="pm__name">UPI</div>
+                            </div>
+                            <div class="payment-method" data-method="CASH" id="pm-cash" tabindex="0">
+                                <div class="pm__icon">💵</div>
+                                <div class="pm__name">Cash</div>
+                            </div>
+                        </div>
+
+                        <!-- Card Fields (visible for card payments) -->
+                        <div class="card-fields" id="card-fields">
+                            <div class="form-grid">
+                                <div class="form-group form-group--full">
+                                    <label for="p-cardnum">Card Number</label>
+                                    <input type="text" id="p-cardnum" class="input" placeholder="4242 4242 4242 4242" maxlength="19" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="p-expiry">Expiry</label>
+                                    <input type="text" id="p-expiry" class="input" placeholder="MM/YY" maxlength="5" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="p-cvv">CVV</label>
+                                    <input type="text" id="p-cvv" class="input" placeholder="***" maxlength="3" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- UPI Fields -->
+                        <div class="upi-fields hidden" id="upi-fields">
+                            <div class="form-group form-group--full">
+                                <label for="p-upi">UPI ID</label>
+                                <input type="text" id="p-upi" class="input" placeholder="yourname@upi" />
+                            </div>
+                        </div>
+
+                        <!-- Cash notice -->
+                        <div class="cash-notice hidden" id="cash-notice">
+                            <div class="notice-box">
+                                💵 <strong>Pay at Check-In</strong> — Please have the exact amount ready when you arrive.
+                            </div>
+                        </div>
+
+                        <div class="step-actions">
+                            <button class="btn btn--ghost" id="step3-back-btn">← Back</button>
+                            <button class="btn btn--primary btn--pay" id="confirm-booking-btn">
+                                🔒 Confirm & Pay
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking Summary Sidebar -->
+                <div class="booking-sidebar" id="booking-sidebar">
+                    <div class="sidebar-card">
+                        <h4 class="sidebar-card__title">Booking Summary</h4>
+                        <div class="room-preview" id="room-preview">
+                            <!-- Populated by booking.js -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── VIEW: DASHBOARD (My Bookings) ──────── -->
+        <section id="view-dashboard" class="view">
+            <div class="page-header container">
+                <h1 class="page-header__title">My <span class="gradient-text">Bookings</span></h1>
+                <p class="page-header__sub">View and manage all your reservations</p>
+            </div>
+
+            <!-- Search by email -->
+            <div class="dash-search container" id="dash-search">
+                <div class="dash-search__inner">
+                    <input type="email" id="dash-email" class="input" placeholder="Search by email address..." />
+                    <button class="btn btn--primary" id="dash-search-btn">Search</button>
+                    <button class="btn btn--ghost" id="dash-show-all-btn">Show All</button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="dash-stats container" id="dash-stats">
+                <div class="dash-stat-card">
+                    <div class="dsc__icon">📋</div>
+                    <div class="dsc__value" id="ds-total">—</div>
+                    <div class="dsc__label">Total Bookings</div>
+                </div>
+                <div class="dash-stat-card">
+                    <div class="dsc__icon">✅</div>
+                    <div class="dsc__value" id="ds-confirmed">—</div>
+                    <div class="dsc__label">Confirmed</div>
+                </div>
+                <div class="dash-stat-card">
+                    <div class="dsc__icon">❌</div>
+                    <div class="dsc__value" id="ds-cancelled">—</div>
+                    <div class="dsc__label">Cancelled</div>
+                </div>
+                <div class="dash-stat-card">
+                    <div class="dsc__icon">💰</div>
+                    <div class="dsc__value" id="ds-revenue">—</div>
+                    <div class="dsc__label">Total Spent</div>
+                </div>
+            </div>
+
+            <!-- Bookings Table -->
+            <div class="table-wrapper container" id="bookings-table-wrapper">
+                <table class="bookings-table" id="bookings-table">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Guest Name</th>
+                            <th>Room</th>
+                            <th>Check-In</th>
+                            <th>Check-Out</th>
+                            <th>Nights</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-tbody">
+                        <!-- Populated by dashboard.js -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state container hidden" id="dashboard-empty">
+                <div class="empty-state__icon">📭</div>
+                <h3>No Bookings Found</h3>
+                <p>You haven't made any reservations yet.</p>
+                <button class="btn btn--primary" data-view="rooms">Browse Rooms</button>
+            </div>
+        </section>
+
+        <!-- ── VIEW: BOOKING DETAIL ────────────────── -->
+        <section id="view-detail" class="view">
+            <div class="page-header container">
+                <h1 class="page-header__title">Booking <span class="gradient-text">Details</span></h1>
+                <button class="btn btn--ghost btn--sm" id="detail-back-btn" style="margin-top:8px;">← Back to My Bookings</button>
+            </div>
+            <div class="detail-wrapper container" id="booking-detail-content">
+                <!-- Populated by dashboard.js -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ════════════════════════════════════════════
+         MODALS
+    ════════════════════════════════════════════ -->
+
+    <!-- Payment Processing Modal -->
+    <div class="modal-overlay hidden" id="payment-modal">
+        <div class="modal payment-modal">
+            <div class="payment-processing" id="payment-processing">
+                <div class="spinner"></div>
+                <h3>Processing Payment...</h3>
+                <p>Please wait while we secure your booking</p>
+            </div>
+            <div class="payment-success hidden" id="payment-success">
+                <div class="success-icon">✅</div>
+                <h3>Booking Confirmed!</h3>
+                <p id="payment-success-msg">Your reservation has been successfully created.</p>
+                <div class="success-details" id="success-details"></div>
+                <div class="modal-actions">
+                    <button class="btn btn--primary" id="view-booking-btn">View Booking</button>
+                    <button class="btn btn--ghost" id="back-home-btn">Back to Home</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancel Confirm Modal -->
+    <div class="modal-overlay hidden" id="cancel-modal">
+        <div class="modal cancel-modal">
+            <div class="cancel-icon">⚠️</div>
+            <h3>Cancel Reservation?</h3>
+            <p>Are you sure you want to cancel booking <strong id="cancel-booking-id-label"></strong>?<br/>A full refund will be processed.</p>
+            <div class="modal-actions">
+                <button class="btn btn--danger" id="confirm-cancel-btn">Yes, Cancel</button>
+                <button class="btn btn--ghost" id="dismiss-cancel-btn">Keep Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast hidden" id="toast">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__inner">
+                <div class="footer__brand">
+                    <span class="logo-icon">🏨</span>
+                    <span class="logo-text">LuxeStay</span>
+                    <p>Premium hotel reservations, simplified.</p>
+                </div>
+                <div class="footer__info">
+                    <p>📍 CodeAlpha Internship Project — Hotel Reservation System</p>
+                    <p>🛠️ Built with Spring Boot + HTML/CSS/JS + File I/O</p>
+                </div>
+            </div>
+            <div class="footer__bottom">
+                <p>© 2025 LuxeStay Hotel Reservation System. CodeAlpha Project.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ════════════════════════════════════════════
+         SCRIPTS
+    ════════════════════════════════════════════ -->
+    <script src="js/api.js"></script>
+    <script src="js/rooms.js"></script>
+    <script src="js/booking.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>

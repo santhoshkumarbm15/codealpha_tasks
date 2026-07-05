@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StockTrade Pro — Live Market Trading</title>
+  <meta name="description" content="A simulated stock trading platform with live prices, portfolio tracking and performance analytics."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ══════════════════════════════════════════════════
+       DESIGN SYSTEM — CSS CUSTOM PROPERTIES
+    ══════════════════════════════════════════════════ */
+    :root {
+      --bg-0:       #04091a;
+      --bg-1:       #080f22;
+      --bg-2:       #0c1630;
+      --bg-card:    rgba(255,255,255,0.04);
+      --border:     rgba(255,255,255,0.08);
+      --border-hi:  rgba(0,212,255,0.3);
+
+      --blue:       #00d4ff;
+      --blue-dim:   rgba(0,212,255,0.15);
+      --green:      #00e676;
+      --green-dim:  rgba(0,230,118,0.15);
+      --red:        #ff1744;
+      --red-dim:    rgba(255,23,68,0.15);
+      --gold:       #ffd600;
+      --purple:     #7c3aed;
+
+      --text-1:     #f0f4ff;
+      --text-2:     #8892a4;
+      --text-3:     #4a5568;
+
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', sans-serif;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+
+      --shadow-glow-blue:  0 0 24px rgba(0,212,255,0.15);
+      --shadow-glow-green: 0 0 24px rgba(0,230,118,0.15);
+      --shadow-card:       0 4px 32px rgba(0,0,0,0.4);
+    }
+
+    /* ── Reset & Base ────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { font-size: 14px; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg-0);
+      color: var(--text-1);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    a { color: var(--blue); text-decoration: none; }
+
+    /* ── Scrollbar ───────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track  { background: var(--bg-1); }
+    ::-webkit-scrollbar-thumb  { background: var(--bg-2); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+    /* ══════════════════════════════════════════════════
+       LOADING SCREEN
+    ══════════════════════════════════════════════════ */
+    #loading-screen {
+      position: fixed; inset: 0;
+      background: var(--bg-0);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 999;
+      gap: 20px;
+    }
+    .spinner {
+      width: 48px; height: 48px;
+      border: 3px solid var(--border);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ══════════════════════════════════════════════════
+       AUTH SCREEN
+    ══════════════════════════════════════════════════ */
+    #auth-screen {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0,212,255,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 90%, rgba(124,58,237,0.08) 0%, transparent 60%),
+        var(--bg-0);
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%; max-width: 420px;
+      background: rgba(12, 22, 48, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card), var(--shadow-glow-blue);
+      padding: 40px 36px;
+      backdrop-filter: blur(20px);
+    }
+
+    .auth-logo {
+      text-align: center; margin-bottom: 28px;
+    }
+    .auth-logo h1 {
+      font-size: 1.8rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .auth-logo p { color: var(--text-2); font-size: 0.85rem; margin-top: 4px; }
+
+    .tab-row {
+      display: flex; border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .tab-btn {
+      flex: 1; padding: 10px; border: none;
+      background: none; color: var(--text-2);
+      font-family: var(--sans); font-size: 0.9rem; font-weight: 500;
+      cursor: pointer; border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+    .tab-btn:hover:not(.active) { color: var(--text-1); }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block; font-size: 0.8rem; color: var(--text-2);
+      font-weight: 500; margin-bottom: 6px; letter-spacing: 0.3px;
+    }
+    .form-group input {
+      width: 100%; padding: 11px 14px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-1); font-family: var(--sans); font-size: 0.9rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-group input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px var(--blue-dim);
+    }
+
+    .btn-primary {
+      width: 100%; padding: 12px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      border: none; border-radius: var(--radius-sm);
+      color: #fff; font-family: var(--sans);
+      font-size: 0.95rem; font-weight: 600;
+      cursor: pointer; transition: opacity 0.2s, transform 0.1s;
+      margin-top: 8px;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .auth-error {
+      background: var(--red-dim); border: 1px solid rgba(255,23,68,0.3);
+      border-radius: var(--radius-sm); padding: 10px 12px;
+      color: var(--red); font-size: 0.85rem; margin-bottom: 14px;
+    }
+
+    /* ══════════════════════════════════════════════════
+       NAVBAR
+    ══════════════════════════════════════════════════ */
+    #navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(4, 9, 26, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      display: flex; align-items: center;
+      padding: 0 24px; height: 58px; gap: 24px;
+    }
+
+    .nav-logo {
+      font-size: 1.1rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; white-space: nowrap;
+      margin-right: 8px;
+    }
+
+    .nav-links { display: flex; gap: 4px; }
+
+    .nav-link {
+      padding: 6px 14px; border: none; background: none;
+      color: var(--text-2); font-family: var(--sans);
+      font-size: 0.88rem; font-weight: 500;
+      cursor: pointer; border-radius: 6px;
+      transition: all 0.15s;
+    }
+    .nav-link:hover  { color: var(--text-1); background: var(--bg-card); }
+    .nav-link.active { color: var(--blue); background: var(--blue-dim); }
+
+    .nav-right {
+      margin-left: auto; display: flex; align-items: center; gap: 16px;
+    }
+    .nav-stat { text-align: right; }
+    .nav-stat-label { font-size: 0.7rem; color: var(--text-2); font-weight: 500; }
+    .nav-stat-value { font-size: 0.95rem; font-family: var(--mono); font-weight: 600; }
+
+    .nav-username { color: var(--text-2); font-size: 0.85rem; }
+    .nav-username span { color: var(--text-1); font-weight: 600; }
+
+    .btn-logout {
+      padding: 5px 14px; border: 1px solid var(--border);
+      border-radius: 6px; background: none;
+      color: var(--text-2); font-family: var(--sans);
+      font-size: 0.82rem; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-logout:hover {
+      border-color: var(--red); color: var(--red);
+      background: var(--red-dim);
+    }
+
+    /* ══════════════════════════════════════════════════
+       TICKER STRIP
+    ══════════════════════════════════════════════════ */
+    .ticker-wrap {
+      background: var(--bg-1);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden; height: 34px;
+      display: flex; align-items: center;
+    }
+    .ticker-track {
+      display: flex; gap: 0;
+      animation: ticker-scroll 60s linear infinite;
+      white-space: nowrap;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+
+    .ticker-item {
+      padding: 0 20px; display: inline-flex;
+      align-items: center; gap: 6px;
+      border-right: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+    .ticker-sym  { color: var(--gold); font-weight: 700; font-family: var(--mono); }
+    .ticker-price { color: var(--text-1); font-family: var(--mono); }
+    .ticker-chg  { font-family: var(--mono); font-size: 0.75rem; }
+    .ticker-chg.up   { color: var(--green); }
+    .ticker-chg.down { color: var(--red); }
+
+    @keyframes ticker-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ══════════════════════════════════════════════════
+       MAIN CONTENT LAYOUT
+    ══════════════════════════════════════════════════ */
+    #main-content { padding: 20px 24px; max-width: 1600px; margin: 0 auto; }
+
+    .view-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .view-header h2 { font-size: 1.4rem; font-weight: 700; }
+    .view-header p  { color: var(--text-2); font-size: 0.85rem; margin-top: 2px; }
+
+    /* ══════════════════════════════════════════════════
+       MARKET VIEW — TWO-COLUMN LAYOUT
+    ══════════════════════════════════════════════════ */
+    .market-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* ── Stock Table ─────────────────────────────────── */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .table-card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .table-card-header h3 { font-size: 0.95rem; font-weight: 600; }
+    .market-status {
+      margin-left: auto; display: flex; align-items: center;
+      gap: 6px; font-size: 0.78rem; color: var(--green);
+    }
+    .market-status::before {
+      content: ''; width: 7px; height: 7px;
+      background: var(--green); border-radius: 50%;
+      animation: pulse-dot 2s ease infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+
+    .stock-table {
+      width: 100%; border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .stock-table th {
+      padding: 10px 14px; text-align: left;
+      color: var(--text-2); font-weight: 500;
+      font-size: 0.76rem; letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+    .stock-table th.right, .stock-table td.right { text-align: right; }
+
+    .stock-table tr.stock-row {
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .stock-table tr.stock-row:hover { background: var(--blue-dim); }
+
+    .stock-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      font-family: var(--mono);
+    }
+    .stock-table td:first-child { font-family: var(--sans); }
+
+    .td-symbol { font-weight: 700; color: var(--gold); }
+    .td-name   { color: var(--text-2); font-family: var(--sans) !important; font-size: 0.82rem; }
+    .td-price  { font-weight: 600; color: var(--text-1); }
+    .td-sector { font-size: 0.75rem; color: var(--text-3); font-family: var(--sans) !important; }
+
+    .change-chip {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: 4px; font-size: 0.8rem;
+      font-family: var(--mono); font-weight: 500;
+    }
+    .change-chip.up   { background: var(--green-dim); color: var(--green); }
+    .change-chip.down { background: var(--red-dim);   color: var(--red);   }
+
+    /* Price flash animation */
+    @keyframes flash-green {
+      0%, 100% { background: transparent; }
+      30%       { background: rgba(0,230,118,0.18); }
+    }
+    @keyframes flash-red {
+      0%, 100% { background: transparent; }
+      30%       { background: rgba(255,23,68,0.18); }
+    }
+    .flash-up   { animation: flash-green 0.6s ease; }
+    .flash-down { animation: flash-red   0.6s ease; }
+
+    /* ── Sector Badge ─────────────────────────────────── */
+    .sector-badge {
+      display: inline-block; padding: 2px 8px;
+      border-radius: 4px; font-size: 0.7rem;
+      background: var(--bg-2); color: var(--text-2);
+    }
+
+    /* ── Trade Panel ─────────────────────────────────── */
+    .trade-panel {
+      position: sticky; top: 78px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .trade-panel-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .trade-panel-header h3 { font-size: 0.95rem; font-weight: 600; }
+    .trade-panel-header p  { color: var(--text-2); font-size: 0.78rem; margin-top: 2px; }
+
+    .trade-panel-body { padding: 18px; }
+
+    .trade-select {
+      width: 100%; padding: 9px 12px;
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-1); font-family: var(--mono);
+      font-size: 0.88rem; outline: none; cursor: pointer;
+      transition: border-color 0.2s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%238892a4' d='M8 10.5L3.5 6h9L8 10.5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center;
+      padding-right: 32px;
+    }
+    .trade-select:focus { border-color: var(--blue); }
+
+    .price-display {
+      text-align: center; padding: 16px 0 8px;
+    }
+    .price-display .label  { font-size: 0.75rem; color: var(--text-2); }
+    .price-display .amount { font-size: 2rem; font-family: var(--mono); font-weight: 700; }
+    .price-display .change { font-size: 0.82rem; font-family: var(--mono); }
+
+    .trade-tabs {
+      display: flex; border-radius: var(--radius-sm);
+      overflow: hidden; border: 1px solid var(--border);
+      margin: 12px 0;
+    }
+    .trade-tab {
+      flex: 1; padding: 8px;
+      border: none; background: none;
+      font-family: var(--sans); font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      color: var(--text-2);
+    }
+    .trade-tab.buy.active  { background: var(--green-dim); color: var(--green); }
+    .trade-tab.sell.active { background: var(--red-dim);   color: var(--red);   }
+    .trade-tab:hover { background: var(--bg-2); }
+
+    .qty-input {
+      width: 100%; padding: 10px 12px;
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-1); font-family: var(--mono);
+      font-size: 1rem; outline: none; text-align: center;
+      transition: border-color 0.2s;
+      margin-bottom: 10px;
+    }
+    .qty-input:focus { border-color: var(--blue); }
+
+    .cost-estimate {
+      background: var(--bg-1); border-radius: var(--radius-sm);
+      padding: 10px 12px; margin-bottom: 12px;
+      font-size: 0.82rem;
+    }
+    .cost-row { display: flex; justify-content: space-between; color: var(--text-2); margin-bottom: 4px; }
+    .cost-row.total { color: var(--text-1); font-weight: 600; border-top: 1px solid var(--border); padding-top: 6px; margin-top: 6px; }
+    .cost-row span:last-child { font-family: var(--mono); }
+
+    .btn-trade {
+      width: 100%; padding: 12px;
+      border: none; border-radius: var(--radius-sm);
+      font-family: var(--sans); font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+    .btn-trade.buy  { background: var(--green); color: #000; }
+    .btn-trade.sell { background: var(--red);   color: #fff; }
+    .btn-trade:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-trade:active { transform: translateY(0); }
+    .btn-trade:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    /* ══════════════════════════════════════════════════
+       PORTFOLIO VIEW
+    ══════════════════════════════════════════════════ */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 14px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+    .stat-card-label { font-size: 0.75rem; color: var(--text-2); font-weight: 500; margin-bottom: 8px; letter-spacing: 0.5px; text-transform: uppercase; }
+    .stat-card-value { font-size: 1.6rem; font-family: var(--mono); font-weight: 700; }
+    .stat-card-sub   { font-size: 0.78rem; color: var(--text-2); margin-top: 4px; font-family: var(--mono); }
+    .stat-card.blue .stat-card-value  { color: var(--blue);  }
+    .stat-card.green .stat-card-value { color: var(--green); }
+    .stat-card.red .stat-card-value   { color: var(--red);   }
+
+    .holdings-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .holding-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .holding-card:hover {
+      border-color: var(--border-hi);
+      box-shadow: var(--shadow-glow-blue);
+    }
+
+    .hc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .hc-symbol { font-size: 1.1rem; font-weight: 800; color: var(--gold); font-family: var(--mono); }
+    .hc-name   { font-size: 0.78rem; color: var(--text-2); margin-top: 2px; }
+    .hc-price  { font-size: 1.1rem; font-family: var(--mono); font-weight: 600; text-align: right; }
+    .hc-chg    { font-size: 0.78rem; text-align: right; font-family: var(--mono); margin-top: 2px; }
+
+    .hc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .hc-stat { }
+    .hc-stat-label { font-size: 0.72rem; color: var(--text-2); }
+    .hc-stat-value { font-family: var(--mono); font-size: 0.88rem; font-weight: 600; margin-top: 2px; }
+
+    .pnl-bar-wrap { background: var(--bg-1); border-radius: 4px; height: 4px; overflow: hidden; }
+    .pnl-bar      { height: 4px; border-radius: 4px; transition: width 0.5s; min-width: 4px; }
+    .pnl-bar.pos  { background: var(--green); }
+    .pnl-bar.neg  { background: var(--red); }
+
+    .hc-pnl {
+      display: flex; justify-content: space-between;
+      font-size: 0.82rem; margin-top: 6px;
+    }
+    .hc-pnl-label { color: var(--text-2); }
+
+    .empty-state {
+      text-align: center; padding: 60px 20px;
+      color: var(--text-2);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state h3 { font-size: 1.1rem; margin-bottom: 6px; color: var(--text-1); }
+    .empty-state p  { font-size: 0.88rem; }
+
+    /* ══════════════════════════════════════════════════
+       TRANSACTIONS VIEW
+    ══════════════════════════════════════════════════ */
+    .filter-row {
+      display: flex; gap: 8px; margin-bottom: 16px;
+    }
+    .filter-btn {
+      padding: 6px 16px; border-radius: 6px;
+      border: 1px solid var(--border);
+      background: none; color: var(--text-2);
+      font-family: var(--sans); font-size: 0.82rem;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .filter-btn.active     { background: var(--blue-dim); border-color: var(--blue); color: var(--blue); }
+    .filter-btn.buy-filter.active  { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+    .filter-btn.sell-filter.active { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+    .filter-btn:hover      { border-color: var(--text-2); color: var(--text-1); }
+
+    .tx-table {
+      width: 100%; border-collapse: collapse;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden; font-size: 0.84rem;
+    }
+    .tx-table th {
+      padding: 10px 16px; text-align: left;
+      font-size: 0.75rem; color: var(--text-2);
+      font-weight: 500; letter-spacing: 0.4px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-1);
+    }
+    .tx-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      font-family: var(--mono);
+    }
+    .tx-table tr:last-child td { border-bottom: none; }
+    .tx-table tr:hover td { background: var(--bg-card); }
+
+    .type-badge {
+      display: inline-block; padding: 3px 9px; border-radius: 4px;
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.5px;
+    }
+    .type-badge.buy  { background: var(--green-dim); color: var(--green); }
+    .type-badge.sell { background: var(--red-dim);   color: var(--red); }
+
+    /* ══════════════════════════════════════════════════
+       PERFORMANCE / ANALYTICS VIEW
+    ══════════════════════════════════════════════════ */
+    .perf-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .chart-card-header { padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    .chart-card-header h3 { font-size: 0.92rem; font-weight: 600; }
+    .chart-card-body { padding: 16px; }
+
+    canvas { display: block; width: 100%; }
+
+    .perf-stat-row {
+      display: flex; justify-content: space-between;
+      align-items: center; padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .perf-stat-row:last-child { border-bottom: none; }
+    .perf-stat-name  { font-size: 0.85rem; color: var(--text-2); }
+    .perf-stat-value { font-family: var(--mono); font-size: 0.95rem; font-weight: 600; }
+
+    .movers-list { display: flex; flex-direction: column; gap: 6px; }
+    .mover-item {
+      display: flex; align-items: center;
+      padding: 8px 12px; border-radius: var(--radius-sm);
+      background: var(--bg-1); gap: 10px;
+    }
+    .mover-rank  { color: var(--text-3); font-size: 0.78rem; width: 16px; }
+    .mover-sym   { color: var(--gold); font-weight: 700; font-size: 0.88rem; width: 50px; }
+    .mover-price { color: var(--text-1); font-family: var(--mono); font-size: 0.85rem; flex: 1; }
+    .mover-chg   { font-family: var(--mono); font-size: 0.82rem; font-weight: 600; }
+    .mover-chg.up   { color: var(--green); }
+    .mover-chg.down { color: var(--red);   }
+
+    /* ══════════════════════════════════════════════════
+       STOCK DETAIL MODAL
+    ══════════════════════════════════════════════════ */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(4, 9, 26, 0.88);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-card {
+      width: 100%; max-width: 680px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card), var(--shadow-glow-blue);
+      animation: slideUp 0.25s ease;
+      overflow: hidden;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      display: flex; align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+    }
+    .modal-title { flex: 1; }
+    .modal-title h2 { font-size: 1.6rem; font-family: var(--mono); color: var(--gold); }
+    .modal-title p  { color: var(--text-2); font-size: 0.85rem; margin-top: 4px; }
+    .modal-close {
+      background: none; border: 1px solid var(--border);
+      color: var(--text-2); width: 32px; height: 32px;
+      border-radius: 8px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; transition: all 0.15s;
+    }
+    .modal-close:hover { border-color: var(--red); color: var(--red); }
+
+    .modal-ohlcv {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1px; background: var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .ohlcv-item {
+      padding: 12px 16px; background: var(--bg-1);
+    }
+    .ohlcv-label { font-size: 0.7rem; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.5px; }
+    .ohlcv-value { font-family: var(--mono); font-size: 1rem; font-weight: 600; margin-top: 3px; }
+
+    .modal-chart { padding: 16px 20px; }
+    #modal-chart-canvas { border-radius: var(--radius-sm); }
+
+    .modal-trade-form {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      display: flex; gap: 10px; align-items: flex-end;
+    }
+    .modal-trade-form .form-group { flex: 1; margin: 0; }
+    .modal-trade-form .form-group label { margin-bottom: 6px; display: block; font-size: 0.78rem; color: var(--text-2); }
+    .modal-trade-form input {
+      width: 100%; padding: 10px 12px;
+      background: var(--bg-0); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--text-1);
+      font-family: var(--mono); font-size: 0.9rem; outline: none;
+    }
+    .modal-trade-form input:focus { border-color: var(--blue); }
+    .modal-trade-form .btn-trade { width: auto; padding: 10px 22px; }
+
+    /* ══════════════════════════════════════════════════
+       TOAST NOTIFICATIONS
+    ══════════════════════════════════════════════════ */
+    #toast-container {
+      position: fixed; bottom: 24px; right: 24px;
+      display: flex; flex-direction: column; gap: 10px;
+      z-index: 500;
+    }
+    .toast {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 16px; border-radius: var(--radius-sm);
+      background: var(--bg-2); border: 1px solid var(--border);
+      box-shadow: var(--shadow-card); min-width: 280px; max-width: 380px;
+      animation: slideInRight 0.3s ease, fadeOutDown 0.3s ease 3.7s forwards;
+      font-size: 0.85rem;
+    }
+    .toast.success { border-color: rgba(0,230,118,0.3); }
+    .toast.error   { border-color: rgba(255,23,68,0.3); }
+    .toast.info    { border-color: rgba(0,212,255,0.3); }
+    .toast-icon { font-size: 1.2rem; }
+    .toast-msg  { flex: 1; }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeOutDown {
+      to { opacity: 0; transform: translateY(10px); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Loading Screen ─────────────────────────────────────── -->
+<div id="loading-screen">
+  <div class="spinner"></div>
+  <p style="color:var(--text-2);font-size:0.85rem;">Connecting to market…</p>
+</div>
+
+<!-- ── Auth Screen ────────────────────────────────────────── -->
+<div id="auth-screen" class="hidden">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h1>📈 StockTrade Pro</h1>
+      <p>Simulated Market Trading Platform</p>
+    </div>
+    <div class="tab-row">
+      <button class="tab-btn active" id="tab-login"    onclick="App.showAuthTab('login')">Login</button>
+      <button class="tab-btn"        id="tab-register" onclick="App.showAuthTab('register')">Register</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="form-login">
+      <div id="login-error"></div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-username" placeholder="Enter your username" autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password"/>
+      </div>
+      <button class="btn-primary" id="btn-login" onclick="App.login()">Login to Account</button>
+    </div>
+
+    <!-- Register Form -->
+    <div id="form-register" class="hidden">
+      <div id="register-error"></div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="reg-username" placeholder="Choose a username"/>
+      </div>
+      <div class="form-group">
+        <label>Password (min 4 chars)</label>
+        <input type="password" id="reg-password" placeholder="Choose a password"/>
+      </div>
+      <div class="form-group">
+        <label>Starting Capital (USD)</label>
+        <input type="number" id="reg-deposit" placeholder="10000" value="10000" min="100"/>
+      </div>
+      <button class="btn-primary" id="btn-register" onclick="App.register()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── App Screen ─────────────────────────────────────────── -->
+<div id="app-screen" class="hidden">
+
+  <!-- Navbar -->
+  <nav id="navbar">
+    <div class="nav-logo">📈 StockTrade Pro</div>
+    <div class="nav-links">
+      <button class="nav-link active" id="nav-market"       onclick="App.showView('market')">Market</button>
+      <button class="nav-link"        id="nav-portfolio"    onclick="App.showView('portfolio')">Portfolio</button>
+      <button class="nav-link"        id="nav-transactions" onclick="App.showView('transactions')">History</button>
+      <button class="nav-link"        id="nav-performance"  onclick="App.showView('performance')">Analytics</button>
+    </div>
+    <div class="nav-right">
+      <div class="nav-stat">
+        <div class="nav-stat-label">CASH</div>
+        <div class="nav-stat-value" id="nav-cash" style="color:var(--blue)">$0.00</div>
+      </div>
+      <div class="nav-stat">
+        <div class="nav-stat-label">NET WORTH</div>
+        <div class="nav-stat-value" id="nav-networth" style="color:var(--green)">$0.00</div>
+      </div>
+      <div class="nav-username">Hi, <span id="nav-username">—</span></div>
+      <button class="btn-logout" onclick="App.logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Ticker Strip -->
+  <div class="ticker-wrap">
+    <div class="ticker-track" id="ticker-track">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div id="main-content">
+
+    <!-- ── Market View ───────────────────────────────────── -->
+    <div id="view-market">
+      <div class="view-header">
+        <div>
+          <h2>Live Market</h2>
+          <p>Click any row to view chart &amp; trade · Prices refresh every 3 seconds</p>
+        </div>
+      </div>
+      <div class="market-layout">
+        <!-- Stock Table -->
+        <div class="table-card">
+          <div class="table-card-header">
+            <h3>All Stocks</h3>
+            <div class="market-status">MARKET OPEN</div>
+          </div>
+          <table class="stock-table">
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Company</th>
+                <th>Sector</th>
+                <th class="right">Price</th>
+                <th class="right">Change</th>
+                <th class="right">Volume</th>
+              </tr>
+            </thead>
+            <tbody id="market-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Trade Panel -->
+        <div class="trade-panel">
+          <div class="trade-panel-header">
+            <h3>⚡ Quick Trade</h3>
+            <p>Select a stock and quantity</p>
+          </div>
+          <div class="trade-panel-body">
+            <select class="trade-select" id="trade-symbol" onchange="App.onTradeStockChange()">
+              <option value="">— Select Stock —</option>
+            </select>
+
+            <div class="price-display" id="trade-price-display">
+              <div class="label">CURRENT PRICE</div>
+              <div class="amount" id="trade-price">$—</div>
+              <div class="change" id="trade-price-chg">— —</div>
+            </div>
+
+            <div class="trade-tabs">
+              <button class="trade-tab buy active" id="tab-buy"  onclick="App.setTradeType('buy')">BUY</button>
+              <button class="trade-tab sell"        id="tab-sell" onclick="App.setTradeType('sell')">SELL</button>
+            </div>
+
+            <input class="qty-input" type="number" id="trade-qty"
+                   placeholder="Quantity" min="1" step="1"
+                   oninput="App.updateCostEstimate()"/>
+
+            <div class="cost-estimate" id="trade-estimate">
+              <div class="cost-row"><span>Share Price</span><span id="est-price">$—</span></div>
+              <div class="cost-row"><span>Quantity</span><span id="est-qty">0</span></div>
+              <div class="cost-row total"><span id="est-label">Total Cost</span><span id="est-total">$—</span></div>
+            </div>
+
+            <button class="btn-trade buy" id="btn-execute-trade" onclick="App.executeTrade()">
+              BUY STOCK
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Portfolio View ────────────────────────────────── -->
+    <div id="view-portfolio" class="hidden">
+      <div class="view-header"><div><h2>My Portfolio</h2><p>Live holdings with unrealized P&amp;L</p></div></div>
+      <div class="stats-grid" id="portfolio-stats"></div>
+      <div class="holdings-grid" id="holdings-grid"></div>
+    </div>
+
+    <!-- ── Transactions View ─────────────────────────────── -->
+    <div id="view-transactions" class="hidden">
+      <div class="view-header"><div><h2>Transaction History</h2><p>All buy &amp; sell orders</p></div></div>
+      <div class="filter-row">
+        <button class="filter-btn active" id="filter-all"  onclick="App.setTxFilter('all')">All</button>
+        <button class="filter-btn buy-filter"  id="filter-buy"  onclick="App.setTxFilter('buy')">BUY Only</button>
+        <button class="filter-btn sell-filter" id="filter-sell" onclick="App.setTxFilter('sell')">SELL Only</button>
+      </div>
+      <table class="tx-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Type</th>
+            <th>Symbol</th>
+            <th>Company</th>
+            <th class="right">Qty</th>
+            <th class="right">Price</th>
+            <th class="right">Total</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody id="tx-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- ── Performance / Analytics View ─────────────────── -->
+    <div id="view-performance" class="hidden">
+      <div class="view-header"><div><h2>Analytics</h2><p>Account performance &amp; market movers</p></div></div>
+      <div class="perf-layout">
+        <!-- Account Summary -->
+        <div class="chart-card">
+          <div class="chart-card-header"><h3>Account Summary</h3></div>
+          <div class="chart-card-body" id="perf-summary"></div>
+        </div>
+        <!-- Net Worth Chart -->
+        <div class="chart-card">
+          <div class="chart-card-header"><h3>Portfolio Allocation</h3></div>
+          <div class="chart-card-body">
+            <canvas id="alloc-chart" height="220"></canvas>
+          </div>
+        </div>
+        <!-- Top Gainers -->
+        <div class="chart-card">
+          <div class="chart-card-header"><h3>🟢 Top Gainers</h3></div>
+          <div class="chart-card-body"><div class="movers-list" id="gainers-list"></div></div>
+        </div>
+        <!-- Top Losers -->
+        <div class="chart-card">
+          <div class="chart-card-header"><h3>🔴 Top Losers</h3></div>
+          <div class="chart-card-body"><div class="movers-list" id="losers-list"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /app-screen -->
+
+<!-- ── Stock Detail Modal ─────────────────────────────────── -->
+<div id="stock-modal" class="modal-overlay hidden" onclick="App.closeModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">
+        <h2 id="modal-symbol">—</h2>
+        <p id="modal-name">—</p>
+      </div>
+      <button class="modal-close" onclick="App.closeModal()">✕</button>
+    </div>
+    <div class="modal-ohlcv" id="modal-ohlcv"></div>
+    <div class="modal-chart">
+      <canvas id="modal-chart-canvas" height="160"></canvas>
+    </div>
+    <div class="modal-trade-form">
+      <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" id="modal-qty" placeholder="Number of shares" min="1" step="1" oninput="App.updateModalEstimate()"/>
+      </div>
+      <button class="btn-trade buy"  id="modal-btn-buy"  onclick="App.modalTrade('buy')">BUY</button>
+      <button class="btn-trade sell" id="modal-btn-sell" onclick="App.modalTrade('sell')">SELL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast Container ────────────────────────────────────── -->
+<div id="toast-container"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
